@@ -19,12 +19,12 @@
  },
  "payload": {
   "plugin_id": "fangxb-13-x.hdhaven-db",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "files": {
-   "README.md": "8b4282056dbaa31191e64a23de46d9aff602b586238770553ff79850f6244964",
-   "encrypted.json": "2a1f9247596fc8f7acc6594741a833f84c4db115bae405bde50ee6f5d2d858f4",
-   "manifest.json": "1a2866e66a29f1e88fc6090840c60b790e5366a105819ce6c7fec3328f273aba"
+   "README.md": "c8f1f424a4ed963eeef043c8e4eec3eaaa37d133f7bec3d4e6ad8e048c012486",
+   "encrypted.json": "215b0e7d0520c795c0e72ad4645065df193755bdd071a31d4d0d7d042b66dc25",
+   "manifest.json": "1b1f69ac2ddec79b39c31403065a9468c2741366e88fdabf8346f1da58d05d13"
   }
  },
- "signature": "HwHg/ZGPkQMwmEKrZQmswBqOookWq2Bo+/prxLk5M22JGUiR6w1ABeVP2rYsUlYO3TuApeC5vez6c7JgmiqVBQ=="
+ "signature": "OIYYfc9u1R/OBLgu+QxDXHr9Ej09vAup1cFZfoQoqvKJve9orpKauOf7s1X3ix7pn7OdzQUXEIplpIG1dHhNCg=="
 }

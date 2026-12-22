@@ -12,7 +12,7 @@ cd "$ROOT"
 
 REPO_NAME="hdhaven-db"
 DESCRIPTION="一款基于mv实现的栖影订阅助手插件，包含签到、订阅、搜索、解锁等"
-PLUGIN_VERSION="1.0.0"
+PLUGIN_VERSION="1.1.0"
 CREDENTIAL="${SIGNING_CREDENTIAL:-./muvyo-signing.json}"
 
 if [ -z "${GITHUB_TOKEN:-}" ]; then
@@ -51,11 +51,10 @@ else
   exit 1
 fi
 
-# 2. 按作者命名空间准备源码目录
+# 2. 确认作者命名空间源码目录存在
 if [ ! -d "src/${PLUGIN_ID}" ]; then
-  rm -rf "src/${PLUGIN_ID}"
-  mkdir -p "src/${PLUGIN_ID}"
-  cp src/hdhaven-db/manifest.json src/hdhaven-db/main.js src/hdhaven-db/README.md "src/${PLUGIN_ID}/"
+  echo "错误：缺少源码目录 src/${PLUGIN_ID}，请核对作者证书命名空间。" >&2
+  exit 1
 fi
 python3 - "$PLUGIN_ID" "$PLUGIN_VERSION" <<'PY'
 import json, sys
@@ -96,7 +95,7 @@ if [ ! -d .git ]; then
 fi
 git config core.hooksPath .githooks
 git remote remove origin 2>/dev/null || true
-git remote add origin "https://oauth2:${GITHUB_TOKEN}@github.com/${USER}/${REPO_NAME}.git"
+git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${USER}/${REPO_NAME}.git"
 git add .gitignore .githooks .claude README.md scripts index.json index.json.sig plugins
 git status --short
 git commit -m "发布 ${PLUGIN_ID} ${PLUGIN_VERSION}" || true

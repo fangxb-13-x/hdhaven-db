@@ -5,6 +5,7 @@
 本仓库是 [Muvyo](https://muvyo.com/docs) 第三方插件仓库，遵循 [Muvyo 第三方插件开发指南](https://github.com/thsrite/muvyo-addon-guide)。按官方规范，仓库只发布**加密并签名后的插件产物**（`index.json`、`index.json.sig`、`plugins/<插件ID>/`），`src/` 源码与签名凭据不提交。
 
 - 插件 ID：`fangxb-13-x.hdhaven-db`
+- 当前版本：`1.1.0`（栖影官方 OPENAPI v1 版）
 - 仓库地址：`https://github.com/fangxb-13-x/hdhaven-db`
 
 ## 安装
@@ -15,27 +16,24 @@
 https://github.com/fangxb-13-x/hdhaven-db
 ```
 
-安装时确认联网范围（`hdhaven.com`、`*.hdhaven.com`）与使用的 Muvyo 服务（TMDB 识别、推送订阅、检查网盘分享），到插件设置填写栖影 OPENAPI 令牌并启用定时任务。
+安装时确认联网范围（`hdhaven.com`、`*.hdhaven.com`）与使用的 Muvyo 服务（推送订阅、检查网盘分享），到插件设置填写**应用凭证**与**用户访问令牌**并按需启用定时任务。
 
 ## 功能
 
 | 能力 | Muvyo 契约 | 说明 |
 |---|---|---|
-| 账号信息 | `account` | 展示积分、会员、今日签到状态 |
+| 账号信息 | `account` | 展示积分、会员、今日签到状态与当日剩余额度 |
 | 每日签到 | `tasks` (`checkin`) | 普通 / 赌狗签到，当日去重，结果推送签到通知 |
-| 资源搜索 | `search` | 按 TMDB 查询栖影网盘资源与磁力，参与订阅与洗版 |
-| 积分解锁 | `resolve` | 用户确认或订阅积分上限内解锁分享链接，结构化错误区分是否扣分 |
+| 资源搜索 | `search` | 按关键词查询官方 `GET /api/openapi/v1/resources`，参与订阅与洗版 |
+| 积分解锁 | `resolve` | `POST /api/openapi/v1/resources/{slug}/unlock` 携带 `max_points`，结构化错误区分是否扣分 |
 | 订阅转存 | `mv.subscription.push` | 定时巡检将解锁成功的资源交给 Muvyo 订阅并转存到已配网盘 |
 | 链接解析 | `parseLink` | 转发栖影资源页链接给机器人时解析资源 |
 
-## 接口来源与核对
+## 接口来源
 
-栖影个人中心 `https://hdhaven.com/me#api-docs` 需要登录才能查看，本插件默认端点依据以下公开可核实信息整理：
+1.1.0 已按栖影个人中心 `https://hdhaven.com/me#api-docs` 的**官方 OPENAPI v1** 文档重写，采用 `X-HDHaven-App-Key` + `Authorization: Bearer <access_token>` 双头认证。使用者需先在栖影站内申请应用、经管理员审核签发应用凭证，再按文档或官方 SDK（`hdhaven-openapi` 2.5.0 / `@hdhaven/openapi`）完成 OAuth 授权换取用户令牌。
 
-- 站点对程序访问网页接口的响应：`{"code":"BROWSER_REQUIRED","message":"网页接口仅供浏览器访问，程序接入请使用 OPENAPI 授权"}`；
-- 开源社区对栖影接口的公开实现（[MoviePilot-Plugins HDHaven 渠道](https://github.com/odomu/MoviePilot-Plugins/tree/main/plugins.v2/cloudsubscribe/search/hdhaven)）：`/api/auth/me`、`/api/account/checkin`、`/api/account/checkin/gamble`、`/api/resources/{type}/{tmdb_id}`、`/api/magnets/{type}/{tmdb_id}`、`/api/resources/{slug}`、`/api/resources/unlock`。
-
-栖影已要求程序接入改用 **OPENAPI 授权**。如果你的 `/me#api-docs` 中 OpenAPI 路径或鉴权头与上述不同，无需改代码：在插件设置里通过「接口路径前缀」或「自定义接口路径（JSON）」覆盖即可，详见插件 README（已随加密产物一并打包）。
+详细步骤、默认端点、额度与错误码说明见插件 README（已随加密产物一并打包）。
 
 ## 开发者
 

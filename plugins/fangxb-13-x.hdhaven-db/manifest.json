@@ -2,28 +2,17 @@
   "api": 1,
   "id": "fangxb-13-x.hdhaven-db",
   "name": "栖影订阅助手",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "fangxb-13-x",
-  "description": "一款基于mv实现的栖影订阅助手插件，包含签到、订阅、搜索、解锁等。\n\n支持栖影每日签到（普通 / 赌狗）、按 TMDB 检索网盘与磁力资源、积分解锁分享链接，并交由 Muvyo 参与订阅与转存到网盘。",
-  "release_notes": "1.0.0：支持栖影签到、TMDB 资源搜索、积分解锁、订阅推送、资源链接解析与账号信息展示。",
+  "description": "一款基于mv实现的栖影订阅助手插件，包含签到、订阅、搜索、解锁等。\n\n基于栖影官方 OPENAPI v1（X-HDHaven-App-Key + Bearer 用户令牌）实现每日签到（普通 / 赌狗）、关键词搜索、积分解锁分享地址，并交由 Muvyo 参与订阅与转存到网盘。",
+  "release_notes": "1.1.0：全面切换至栖影官方 OPENAPI v1 协议，改用应用凭证与用户访问令牌双头认证；搜索改为官方关键词接口，解锁按 max_points 控制积分上限，错误分类对齐官方错误码。",
   "min_mv_version": "3.13.0",
   "entry": "main.js",
   "permissions": {
     "domains": ["hdhaven.com", "*.hdhaven.com"],
-    "muvyo": ["tmdb.search", "subscription.push", "share.inspect"]
+    "muvyo": ["subscription.push", "share.inspect"]
   },
   "config": [
-    {
-      "key": "auth_mode",
-      "label": "授权方式",
-      "type": "select",
-      "default": "openapi",
-      "options": [
-        {"value": "openapi", "label": "OPENAPI 授权（推荐）"},
-        {"value": "cookie", "label": "网页 Cookie（旧版兼容）"}
-      ],
-      "help": "栖影已限制网页接口仅供浏览器访问，请优先在个人中心 /me#api-docs 或 /me#openapi 申请 OPENAPI 授权。"
-    },
     {
       "key": "api_base",
       "label": "站点地址",
@@ -35,33 +24,22 @@
       "key": "api_prefix",
       "label": "接口路径前缀",
       "type": "text",
-      "default": "/api",
-      "help": "留空或 /api 为已核实接口路径；若 OPENAPI 文档给出统一前缀（如 /api/open），请按文档填写。"
+      "default": "/api/openapi/v1",
+      "help": "官方 OPENAPI v1 前缀，通常无需修改。"
     },
     {
-      "key": "api_key",
-      "label": "OPENAPI 令牌",
+      "key": "app_key",
+      "label": "应用凭证（App Key）",
       "type": "secret",
       "multiline": false,
-      "help": "栖影个人中心签发的 API Key 或用户令牌，不要包含 Authorization / X-API-Key 前缀。"
+      "help": "在栖影个人中心 /me#api-docs 申请应用，管理员审核通过后签发的应用凭证（hda_ 开头），用于 X-HDHaven-App-Key 请求头。"
     },
     {
-      "key": "auth_header",
-      "label": "令牌请求头",
-      "type": "select",
-      "default": "bearer",
-      "options": [
-        {"value": "bearer", "label": "Authorization: Bearer"},
-        {"value": "x-api-key", "label": "X-API-Key"}
-      ],
-      "help": "按栖影 API 文档选择令牌传递方式。"
-    },
-    {
-      "key": "cookie",
-      "label": "网页登录 Cookie",
+      "key": "access_token",
+      "label": "用户访问令牌（Access Token）",
       "type": "secret",
-      "multiline": true,
-      "help": "仅「网页 Cookie」模式使用，填写 hdh_session=... 等完整登录 Cookie。"
+      "multiline": false,
+      "help": "完成用户 OAuth 授权后换取的用户令牌（hdt_ 开头），长期有效，用于 Authorization: Bearer 请求头。"
     },
     {
       "key": "use_proxy",
@@ -74,7 +52,7 @@
       "key": "api_routes",
       "label": "自定义接口路径（JSON）",
       "type": "textarea",
-      "help": "可选。按栖影 /me#api-docs 覆盖端点，例如 {\"me\":\"/api/open/account/profile\",\"checkin\":\"/api/open/checkin\",\"unlock\":\"/api/open/resources/unlock\"}。支持 {type}、{tmdb_id}、{slug}、{mode} 占位符。"
+      "help": "可选。按官方接口目录覆盖端点，例如 {\"me\":\"/api/openapi/v1/me\",\"checkin\":\"/api/openapi/v1/checkin\"}。支持 {slug} 占位符。"
     },
     {
       "key": "checkin_mode",
@@ -99,14 +77,7 @@
         {"value": "baidupan", "label": "百度网盘"},
         {"value": "guangyapan", "label": "光鸭网盘"}
       ],
-      "help": "只返回 Muvyo 支持接收的网盘类型；夸克等暂不在 Muvyo 支持列表内。"
-    },
-    {
-      "key": "enable_magnet",
-      "label": "查询原生磁力",
-      "type": "bool",
-      "default": false,
-      "help": "开启后额外调用栖影磁力接口，结果可用于离线下载。"
+      "help": "只返回 Muvyo 支持接收的网盘类型；官方 OPENAPI 搜索与详情不下放地址，须经解锁接口获取。"
     },
     {
       "key": "result_limit",
@@ -116,7 +87,8 @@
       "min": 1,
       "max": 50,
       "step": 1,
-      "unit": "条"
+      "unit": "条",
+      "help": "对应官方搜索的 page_size，取值范围 1-50。"
     },
     {
       "key": "auto_unlock",
@@ -127,14 +99,14 @@
     },
     {
       "key": "max_unlock_points",
-      "label": "每日解锁积分上限",
+      "label": "单次解锁积分上限",
       "type": "number",
-      "default": 20,
-      "min": 0,
+      "default": 10,
+      "min": 1,
       "max": 500,
       "step": 1,
       "unit": "分",
-      "help": "定时巡检自动解锁的当日累计预算，防止积分超支。"
+      "help": "作为解锁请求的 max_points 与巡检当日累计预算，防止积分超支；超过实际价格时返回 PRICE_EXCEEDS_LIMIT 且不扣分。"
     },
     {
       "key": "push_subscription",
@@ -144,40 +116,41 @@
       "help": "开启后定时巡检会将解锁成功的资源交给 Muvyo 订阅，由 Muvyo 完成转存。"
     },
     {
-      "key": "watch_tmdb",
-      "label": "巡检关注作品",
+      "key": "watch_keywords",
+      "label": "巡检关注关键词",
       "type": "textarea",
-      "help": "每行一个 TMDB 作品，格式 movie:12345 或 tv:67890；仅定时巡检任务使用。"
+      "help": "每行一个关键词，按官方 GET /resources?q= 搜索；仅定时巡检任务使用。"
     }
   ],
   "settings": {
-    "description": "栖影订阅助手基于 Muvyo 第三方插件协议运行。1. 在栖影个人中心（https://hdhaven.com/me#api-docs 或 /me#openapi）申请 OPENAPI 授权，将令牌填入「OPENAPI 令牌」。2. 搜索能力按 TMDB 编号向栖影查询网盘与磁力资源；需要积分的资源先返回解锁令牌，由 Muvyo 在用户确认或订阅积分上限内调用解锁。3. 解锁得到的分享链接由 Muvyo 按已配置的网盘完成转存；插件不接触网盘凭据。4. 每日签到与巡检为定时任务，安装后需在插件设置中手动开启。注意：赌狗签到与积分解锁可能产生积分变动，请按需设置预算。",
+    "description": "栖影订阅助手基于栖影官方 OPENAPI v1 与 Muvyo 第三方插件协议运行。\n\n1. 登录栖影个人中心 https://hdhaven.com/me#api-docs，按「申请应用 → 管理员审核 → 签发应用凭证」获取应用编号与应用凭证 hda_...；回调白名单可填任意自有地址，建议不登记出口 IP（否则 Muvyo 服务器出口需与登记 IP 一致）。\n2. 按文档或官方 SDK（Node.js @hdhaven/openapi / Python hdhaven-openapi 2.5.0）完成用户授权并换取长期有效的用户令牌 hdt_...，把应用凭证与用户令牌分别填入下方两项。\n3. 搜索按关键词向官方 GET /api/openapi/v1/resources 查询；官方搜索与详情不下放地址，用户选中后由 POST /api/openapi/v1/resources/{slug}/unlock 按 max_points 解锁。\n4. 解锁得到的分享地址交由 Muvyo 按已配置的网盘完成转存；插件不接触网盘凭据。\n5. 每日签到与巡检为定时任务，安装后需在插件设置中手动开启。注意：赌狗签到与积分解锁可能产生积分变动，请按需设置预算与单次上限。",
     "links": [
       {"title": "栖影官网", "url": "https://hdhaven.com"},
-      {"title": "栖影 API 文档", "url": "https://hdhaven.com/me#api-docs"}
+      {"title": "栖影 API 文档", "url": "https://hdhaven.com/me#api-docs"},
+      {"title": "OpenAPI 3.1 JSON", "url": "https://hdhaven.com/api/openapi/v1/openapi.json"}
     ],
     "sections": [
       {
         "title": "账号与授权",
-        "description": "栖影站点要求程序接入使用 OPENAPI 授权；接口路径请以个人中心 API 文档为准。",
-        "fields": ["auth_mode", "api_base", "api_prefix", "api_key", "auth_header", "cookie", "use_proxy", "api_routes"]
+        "description": "需同时填写栖影官方应用凭证与用户访问令牌，每次请求均携带两个认证头。",
+        "fields": ["api_base", "api_prefix", "app_key", "access_token", "use_proxy", "api_routes"]
       },
       {
         "title": "搜索与解锁",
-        "description": "搜索结果交由 Muvyo 参与订阅与转存；积分消耗受 Muvyo 确认与预算双重约束。",
-        "fields": ["pan_types", "enable_magnet", "result_limit"]
+        "description": "按官方关键词接口搜索，解锁时由 max_points 限制积分消耗。",
+        "fields": ["pan_types", "result_limit"]
       },
       {
         "title": "签到与订阅",
         "description": "定时任务默认关闭，开启后按设定时间执行。",
-        "fields": ["checkin_mode", "auto_unlock", "max_unlock_points", "push_subscription", "watch_tmdb"]
+        "fields": ["checkin_mode", "auto_unlock", "max_unlock_points", "push_subscription", "watch_keywords"]
       }
     ]
   },
   "capabilities": {
     "search": {
-      "link_types": ["115", "123pan", "aliyundrive", "cloud189", "baidupan", "guangyapan", "magnet"],
-      "supports_tmdb": true,
+      "link_types": ["115", "123pan", "aliyundrive", "cloud189", "baidupan", "guangyapan"],
+      "supports_tmdb": false,
       "resolve": true,
       "resolve_cost": "points",
       "link_hosts": ["hdhaven.com"]
@@ -193,7 +166,7 @@
       {
         "id": "sync",
         "title": "订阅资源巡检",
-        "description": "按关注作品检索栖影资源，可选积分解锁并推送给 Muvyo 订阅转存。",
+        "description": "按关注关键词检索栖影资源，可选积分解锁并推送给 Muvyo 订阅转存。",
         "interval_minutes": 60,
         "kind": "general"
       }
