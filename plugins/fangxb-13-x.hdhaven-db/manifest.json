@@ -126,8 +126,7 @@
     "description": "栖影订阅助手基于栖影官方 OPENAPI v1 与 Muvyo 第三方插件协议运行。\n\n1. 登录栖影个人中心 https://hdhaven.com/me#api-docs，按「申请应用 → 管理员审核 → 签发应用凭证」获取应用编号与应用凭证 hda_...；回调白名单可填任意自有地址，建议不登记出口 IP（否则 Muvyo 服务器出口需与登记 IP 一致）。\n2. 按文档或官方 SDK（Node.js @hdhaven/openapi / Python hdhaven-openapi 2.5.0）完成用户授权并换取长期有效的用户令牌 hdt_...，把应用凭证与用户令牌分别填入下方两项。\n3. 搜索按关键词向官方 GET /api/openapi/v1/resources 查询；官方搜索与详情不下放地址，用户选中后由 POST /api/openapi/v1/resources/{slug}/unlock 按 max_points 解锁。\n4. 解锁得到的分享地址交由 Muvyo 按已配置的网盘完成转存；插件不接触网盘凭据。\n5. 每日签到与巡检为定时任务，安装后需在插件设置中手动开启。注意：赌狗签到与积分解锁可能产生积分变动，请按需设置预算与单次上限。",
     "links": [
       {"title": "栖影官网", "url": "https://hdhaven.com"},
-      {"title": "栖影 API 文档", "url": "https://hdhaven.com/me#api-docs"},
-      {"title": "OpenAPI 3.1 JSON", "url": "https://hdhaven.com/api/openapi/v1/openapi.json"}
+      {"title": "栖影 API 文档", "url": "https://hdhaven.com/me#api-docs"}
     ],
     "sections": [
       {

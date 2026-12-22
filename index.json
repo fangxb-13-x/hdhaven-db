@@ -1,6 +1,6 @@
 {
  "name": "hdhaven-db",
- "sequence": 2,
+ "sequence": 3,
  "plugins": [
   {
    "id": "fangxb-13-x.hdhaven-db",

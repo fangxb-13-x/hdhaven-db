@@ -22,9 +22,9 @@
   "version": "1.1.0",
   "files": {
    "README.md": "c8f1f424a4ed963eeef043c8e4eec3eaaa37d133f7bec3d4e6ad8e048c012486",
-   "encrypted.json": "215b0e7d0520c795c0e72ad4645065df193755bdd071a31d4d0d7d042b66dc25",
-   "manifest.json": "1b1f69ac2ddec79b39c31403065a9468c2741366e88fdabf8346f1da58d05d13"
+   "encrypted.json": "ff216eaf594545e40ce78f31bf388d53df916e6e7058aa2537d817077220e5d0",
+   "manifest.json": "c50992b4cb32c51a8e6267ea3ee3b2d8603a280c9827e60a5b28c6fb1a085686"
   }
  },
- "signature": "OIYYfc9u1R/OBLgu+QxDXHr9Ej09vAup1cFZfoQoqvKJve9orpKauOf7s1X3ix7pn7OdzQUXEIplpIG1dHhNCg=="
+ "signature": "Yq6sAAjTbE7KYGwD7QAFqoihB9rF+79izN/WLuco+uhdjUDxPY+k+5ML3qfCvHXXkIWzocHdhZhbhVfq4ZWRDQ=="
 }
