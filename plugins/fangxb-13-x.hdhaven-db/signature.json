@@ -1,0 +1,30 @@
+{
+ "version": 1,
+ "certificate": {
+  "certificate": {
+   "aud": "mediavault-addon-author",
+   "version": 1,
+   "serial": 36,
+   "author_id": "gh-288235106",
+   "author": "fangxb-13-x",
+   "namespace": "fangxb-13-x",
+   "public_key": "azho+vHoPMHDk27LyUCfLcbGUSTLPu32eYwiBtpapgA=",
+   "issued_at": 1797910317,
+   "expires_at": 1829446317,
+   "content_key": "7fkbf/yhwM8se6fjcdy3/881uWqaECIckaBdOgYgRzY=",
+   "content_key_version": 1,
+   "installation_key": "8adbeEHw2s4H1L6yvDD/A12qFaXcN+bEQh0p7tVDGKg="
+  },
+  "signature": "+r9p93ypTdFq7dty5ofLxH4aaOzQE5s74hZWgYVYc/Cg3bBGD5xoxWEk/8+Hq5liU+42GNZ3aSksTopRBKjIDQ=="
+ },
+ "payload": {
+  "plugin_id": "fangxb-13-x.hdhaven-db",
+  "version": "1.0.0",
+  "files": {
+   "README.md": "8b4282056dbaa31191e64a23de46d9aff602b586238770553ff79850f6244964",
+   "encrypted.json": "2a1f9247596fc8f7acc6594741a833f84c4db115bae405bde50ee6f5d2d858f4",
+   "manifest.json": "1a2866e66a29f1e88fc6090840c60b790e5366a105819ce6c7fec3328f273aba"
+  }
+ },
+ "signature": "HwHg/ZGPkQMwmEKrZQmswBqOookWq2Bo+/prxLk5M22JGUiR6w1ABeVP2rYsUlYO3TuApeC5vez6c7JgmiqVBQ=="
+}
