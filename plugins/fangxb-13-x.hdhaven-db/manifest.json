@@ -2,10 +2,10 @@
   "api": 1,
   "id": "fangxb-13-x.hdhaven-db",
   "name": "栖影订阅助手",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "fangxb-13-x",
   "description": "一款基于mv实现的栖影订阅助手插件，包含签到、订阅、搜索、解锁等。\n\n基于栖影官方 OPENAPI v1（X-HDHaven-App-Key + Bearer 用户令牌）实现每日签到（普通 / 赌狗）、关键词搜索、积分解锁分享地址，并交由 Muvyo 参与订阅与转存到网盘。",
-  "release_notes": "1.1.0：全面切换至栖影官方 OPENAPI v1 协议，改用应用凭证与用户访问令牌双头认证；搜索改为官方关键词接口，解锁按 max_points 控制积分上限，错误分类对齐官方错误码。",
+  "release_notes": "1.2.0：按官方 OpenAPI 3.1 spec 复核修正——支持 tmdb_id 精确搜索与筛选参数、识别 already_checked_in 与多行解锁地址、解析 share_size 与 user.nickname、扩展 401/403/429 错误码分类。",
   "min_mv_version": "3.13.0",
   "entry": "main.js",
   "permissions": {
@@ -102,7 +102,7 @@
       "label": "单次解锁积分上限",
       "type": "number",
       "default": 10,
-      "min": 1,
+      "min": 0,
       "max": 500,
       "step": 1,
       "unit": "分",
@@ -123,7 +123,7 @@
     }
   ],
   "settings": {
-    "description": "栖影订阅助手基于栖影官方 OPENAPI v1 与 Muvyo 第三方插件协议运行。\n\n1. 登录栖影个人中心 https://hdhaven.com/me#api-docs，按「申请应用 → 管理员审核 → 签发应用凭证」获取应用编号与应用凭证 hda_...；回调白名单可填任意自有地址，建议不登记出口 IP（否则 Muvyo 服务器出口需与登记 IP 一致）。\n2. 按文档或官方 SDK（Node.js @hdhaven/openapi / Python hdhaven-openapi 2.5.0）完成用户授权并换取长期有效的用户令牌 hdt_...，把应用凭证与用户令牌分别填入下方两项。\n3. 搜索按关键词向官方 GET /api/openapi/v1/resources 查询；官方搜索与详情不下放地址，用户选中后由 POST /api/openapi/v1/resources/{slug}/unlock 按 max_points 解锁。\n4. 解锁得到的分享地址交由 Muvyo 按已配置的网盘完成转存；插件不接触网盘凭据。\n5. 每日签到与巡检为定时任务，安装后需在插件设置中手动开启。注意：赌狗签到与积分解锁可能产生积分变动，请按需设置预算与单次上限。",
+    "description": "栖影订阅助手基于栖影官方 OPENAPI v1 与 Muvyo 第三方插件协议运行。\n\n1. 登录栖影个人中心 https://hdhaven.com/me#api-docs，按「申请应用 → 管理员审核 → 签发应用凭证」获取应用编号与应用凭证 hda_...；所需权限至少勾选 account:read、checkin:write、resources:read、resources:unlock；回调白名单可填任意自有地址，建议不登记出口 IP（否则 Muvyo 服务器出口需与登记 IP 一致）。完整规范见 https://hdhaven.com/api/openapi/spec。\n2. 按文档或官方 SDK（Node.js @hdhaven/openapi / Python hdhaven-openapi 2.5.0）完成用户授权并换取长期有效的用户令牌 hdt_...，把应用凭证与用户令牌分别填入下方两项。\n3. 搜索按关键词或 TMDB ID 向官方 GET /api/openapi/v1/resources 查询，并透传清晰度、季集等筛选条件；官方搜索与详情不下放地址，用户选中后由 POST /api/openapi/v1/resources/{slug}/unlock 按 max_points 解锁。\n4. 解锁得到的分享地址交由 Muvyo 按已配置的网盘完成转存；插件不接触网盘凭据。\n5. 每日签到与巡检为定时任务，安装后需在插件设置中手动开启。注意：赌狗签到与积分解锁可能产生积分变动，请按需设置预算与单次上限。",
     "links": [
       {"title": "栖影官网", "url": "https://hdhaven.com"},
       {"title": "栖影 API 文档", "url": "https://hdhaven.com/me#api-docs"}
@@ -149,7 +149,7 @@
   "capabilities": {
     "search": {
       "link_types": ["115", "123pan", "aliyundrive", "cloud189", "baidupan", "guangyapan"],
-      "supports_tmdb": false,
+      "supports_tmdb": true,
       "resolve": true,
       "resolve_cost": "points",
       "link_hosts": ["hdhaven.com"]

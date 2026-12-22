@@ -12,7 +12,7 @@ cd "$ROOT"
 
 REPO_NAME="hdhaven-db"
 DESCRIPTION="一款基于mv实现的栖影订阅助手插件，包含签到、订阅、搜索、解锁等"
-PLUGIN_VERSION="1.1.0"
+PLUGIN_VERSION="1.2.0"
 CREDENTIAL="${SIGNING_CREDENTIAL:-./muvyo-signing.json}"
 
 if [ -z "${GITHUB_TOKEN:-}" ]; then
