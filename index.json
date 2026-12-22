@@ -1,12 +1,12 @@
 {
  "name": "hdhaven-db",
- "sequence": 4,
+ "sequence": 5,
  "plugins": [
   {
    "id": "fangxb-13-x.hdhaven-db",
    "name": "栖影订阅助手",
    "version": "1.2.0",
-   "description": "一款基于mv实现的栖影订阅助手插件，包含签到、订阅、搜索、解锁等。\n\n基于栖影官方 OPENAPI v1（X-HDHaven-App-Key + Bearer 用户令牌）实现每日签到（普通 / 赌狗）、关键词搜索、积分解锁分享地址，并交由 Muvyo 参与订阅与转存到网盘。",
+   "description": "一款基于mv实现的栖影订阅助手插件，包含签到、订阅、搜索、解锁等。\n\n基于栖影官方 OPENAPI v1（X-HDHaven-App-Key + Bearer 用户令牌）实现每日签到（普通 / 赌狗）、关键词与 TMDB 搜索、积分解锁分享地址，并交由 Muvyo 参与订阅与转存到网盘。",
    "author": "fangxb-13-x",
    "path": "plugins/fangxb-13-x.hdhaven-db",
    "api": 1
